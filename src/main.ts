@@ -6,7 +6,7 @@ import { openWhatPro } from './what-pro';
 import { CalloutTableFootnotesSettingTab, DEFAULT_SETTINGS, normalizeSettings, type CalloutTableFootnotesSettings } from './settings';
 import { FootnotePanel } from './panel';
 import { FootnoteWidgets } from './widgets';
-import { convertInline, defIdOnLine, describeProblems, firstRef, panelItems, panelTarget, scanFootnotes } from './footnotes';
+import { convertInline, defIdOnLine, describeProblems, firstRef, footnotesMarkdownTable, panelItems, panelTarget, scanFootnotes } from './footnotes';
 import { setupHello } from './hello/index';
 import WHATS_NEW from './whats-new.json';
 
@@ -52,6 +52,9 @@ export default class CalloutTableFootnotesPlugin extends Plugin {
 		this.addProCommand('convert-inline-footnote', 'Convert inline footnote to named footnote', 'The conversion of inline footnotes', (editor) => this.convertInline(editor));
 		this.addProCommand('check-footnotes', 'Check for unused and missing footnotes', 'The footnote check', (editor) => {
 			new Notice(describeProblems(scanFootnotes(editor.getValue())));
+		});
+		this.addProCommand('export-footnotes-table', 'Export footnotes as Markdown table', 'Exporting footnotes as a Markdown table', (editor) => {
+			void this.exportFootnotesTable(editor);
 		});
 
 		this.app.workspace.onLayoutReady(() => {
@@ -120,6 +123,27 @@ export default class CalloutTableFootnotesPlugin extends Plugin {
 		}
 		editor.setCursor({ line: target.line, ch: target.ch });
 		editor.scrollIntoView({ from: { line: target.line, ch: 0 }, to: { line: target.line, ch: 0 } }, true);
+	}
+
+	/** Pro: collects all footnotes in the active note as a Markdown summary table and copies it to the clipboard (or inserts at cursor). */
+	async exportFootnotesTable(editor: Editor): Promise<boolean> {
+		if (!isPro()) {
+			proNotice('Exporting footnotes as a Markdown table is a pro feature.');
+			return false;
+		}
+		const table = footnotesMarkdownTable(scanFootnotes(editor.getValue()));
+		if (!table) {
+			new Notice('This note has no footnotes.');
+			return false;
+		}
+		try {
+			await navigator.clipboard.writeText(table);
+			new Notice('Copied the footnote summary table to the clipboard.');
+		} catch {
+			editor.replaceRange(table, editor.getCursor('to'));
+			new Notice('Inserted the footnote summary table at the cursor.');
+		}
+		return true;
 	}
 
 	async loadSettings(): Promise<void> {

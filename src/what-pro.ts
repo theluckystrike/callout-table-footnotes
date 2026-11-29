@@ -3,7 +3,7 @@
 import type { App } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { demoText, showWhatProAdds, type WhatProDemoFeature, type WhatProModal } from './license/github-obsidian';
-import { applyChanges, convertInline, defIdOnLine, describeProblems, firstRef, panelItems, scanFootnotes } from './footnotes';
+import { applyChanges, convertInline, defIdOnLine, describeProblems, firstRef, footnotesMarkdownTable, panelItems, scanFootnotes } from './footnotes';
 import { PRO_FEATURES } from './pro-features';
 import { PRO_UI, SPONSORS } from './pro';
 
@@ -60,6 +60,9 @@ const DEMOS: Record<string, (el: HTMLElement) => void> = {
 		const cell = el.createDiv({ cls: 'footnote-live-pro' }).createSpan({ text: '2.4 m' });
 		const ref = cell.createSpan({ cls: 'footnote-live-ref' });
 		ref.createSpan({ cls: 'footnote-live-link is-missing', text: 'risk' });
+	},
+	'export-table': (el) => {
+		demoText(el, 'The Markdown summary table for the sample note:', footnotesMarkdownTable(scanFootnotes(SAMPLE_NOTE)).trimEnd());
 	},
 };
 

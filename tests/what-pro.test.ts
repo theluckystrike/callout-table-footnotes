@@ -24,8 +24,8 @@ const demo = (id: string): HTMLElement => {
 };
 
 describe('What Pro adds: feature list', () => {
-	it('lists the 5 Pro features of the plugin, one line each', () => {
-		expect(PRO_FEATURES.map((f) => f.id)).toEqual(['panel', 'convert', 'back', 'check', 'missing-red']);
+	it('lists the 6 Pro features of the plugin, one line each', () => {
+		expect(PRO_FEATURES.map((f) => f.id)).toEqual(['panel', 'convert', 'back', 'check', 'missing-red', 'export-table']);
 		for (const f of PRO_FEATURES) expect(f.line).toMatch(/^[A-Z].{20,160}\.$/);
 		expect(whatProFeatures().map((f) => f.line)).toEqual(PRO_FEATURES.map((f) => f.line));
 	});
@@ -90,6 +90,20 @@ describe('What Pro adds: demos on the sample note', () => {
 	it('missing-red: draws the missing reference with the classes of the Pro style', () => {
 		const link = demo('missing-red').querySelector('.footnote-live-pro .footnote-live-link.is-missing');
 		expect(link?.textContent).toBe('risk');
+	});
+
+	it('export-table: formats the sample footnotes as a Markdown summary table', () => {
+		const text = demo('export-table').querySelector('code')?.textContent ?? '';
+		expect(text.split('\n')).toEqual([
+			'| # | Label | References | Definition | Status |',
+			'| --- | --- | --- | --- | --- |',
+			'| 1 | [^rain] | 1 | Rain gauge data, 3 October. | ok |',
+			'| 2 | [^storm] | 1 | Storm report of the county. | ok |',
+			'| 3 | [^north] | 1 | North bank station. | ok |',
+			'| 4 | inline | 1 | Gauge log, 3 October. | ok |',
+			'| - | [^risk] | 1 |  | missing |',
+			'| - | [^old] | 0 | A note that no reference uses. | unused |',
+		]);
 	});
 
 	it('the demos do not change the sample note', () => {

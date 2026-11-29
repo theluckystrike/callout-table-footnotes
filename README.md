@@ -28,7 +28,7 @@ Without the plugin, Live Preview shows a label such as `[^2]` in a callout as pl
 
 <img src="https://raw.githubusercontent.com/theluckystrike/callout-table-footnotes/HEAD/docs/without-plugin.png" alt="Live Preview without the plugin: the references in a callout and in a table cell show as the plain text percent2, sites3 and log4" width="720">
 
-Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=callout-table-footnotes) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=callout-table-footnotes).
+Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=callout-table-footnotes) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=callout-table-footnotes).
 
 With the plugin, the same text shows a raised number that you can click, numbered by first use. Reading view can differ. A reference that has no definition keeps the id that you typed.
 
@@ -91,7 +91,7 @@ There is nothing to set up. Open a note in Live Preview, and the links show.
 2. Rest the pointer on a link to read the definition.
 3. Click a link to go to the definition.
 
-A definition can run over several lines if you indent the next lines by two spaces or more. A reference inside inline code, inside a code block, in the front matter, or after a backslash is not a reference. Reading view already draws footnotes, so the plugin does nothing there. If the source and a drawn callout or table do not match, the plugin leaves it as drawn.
+A definition can span multiple lines when indented by two or more spaces. References in code, front matter, or after a backslash are ignored. Reading view already draws footnotes, so the plugin skips it. Mismatched callouts or tables stay unchanged.
 
 ## Settings
 
@@ -114,14 +114,18 @@ The command "What Pro adds" shows each with a demo.
 - A footnote panel lists each footnote of the note with its text and where it is used. Select a row to go to its definition.
 - A command changes an inline footnote into a named footnote and puts the definition at the end of the note.
 - A command moves the cursor from a footnote definition back to its first reference.
+
+More Pro tools:
+
 - A command names each reference without a definition and each definition that no reference uses.
 - A reference without a definition shows in red with a dashed underline.
+- A command copies a Markdown summary table of every footnote in the note, with reference counts and status.
 
 Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.
 
 To sign in and enable Pro:
 
-1. Sponsor via [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=callout-table-footnotes). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor via [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=callout-table-footnotes). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of Footnotes in Callouts and Tables and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
 
@@ -155,7 +159,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=callout-table-footnotes. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=callout-table-footnotes&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Footnotes in Callouts and Tables makes no network requests. Sign in uses the GitHub device flow. Footnotes in Callouts and Tables sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 

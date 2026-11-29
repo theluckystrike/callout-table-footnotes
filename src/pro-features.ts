@@ -29,4 +29,9 @@ export const PRO_FEATURES: WhatProFeature[] = [
 		line: 'A reference without a definition shows in red with a dashed underline.',
 		gate: { file: 'src/main.ts', text: 'activeDocument.body.toggleClass(PRO_CLASS, isPro())' },
 	},
+	{
+		id: 'export-table',
+		line: 'A command copies a Markdown summary table of every footnote in the note, with reference counts and status.',
+		gate: { file: 'src/main.ts', text: "this.addProCommand('export-footnotes-table'" },
+	},
 ];

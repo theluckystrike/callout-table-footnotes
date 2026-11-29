@@ -648,3 +648,25 @@ export function panelItems(scan: FootnoteScan): PanelItem[] {
 	const numbered = Object.keys(scan.numbers).sort((a, b) => (scan.numbers[a] ?? 0) - (scan.numbers[b] ?? 0));
 	return [...numbered.map((id) => item(id, null)), ...scan.missing.map((id) => item(id, 'missing')), ...scan.unused.map((id) => item(id, 'unused'))];
 }
+
+function escapeTableCell(text: string): string {
+	return text.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim();
+}
+
+/** Pro: formats all footnotes in a scan as a Markdown summary table (number, label, reference count, definition, status). */
+export function footnotesMarkdownTable(scan: FootnoteScan): string {
+	const items = panelItems(scan);
+	if (items.length === 0) return '';
+	const rows = [
+		'| # | Label | References | Definition | Status |',
+		'| --- | --- | --- | --- | --- |',
+		...items.map((item) => {
+			const num = scan.numbers[item.id] !== undefined ? String(scan.numbers[item.id]) : '-';
+			const label = item.id.startsWith('inline ') ? 'inline' : `[^${escapeTableCell(item.id)}]`;
+			const def = escapeTableCell(item.text);
+			const status = item.problem ?? 'ok';
+			return `| ${num} | ${label} | ${item.refs} | ${def} | ${status} |`;
+		}),
+	];
+	return `${rows.join('\n')}\n`;
+}

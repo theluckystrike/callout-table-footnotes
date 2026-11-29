@@ -7,6 +7,7 @@ import {
 	definitionOf,
 	describeProblems,
 	firstRef,
+	footnotesMarkdownTable,
 	labelOf,
 	locateRefs,
 	panelItems,
@@ -276,5 +277,31 @@ describe('named references inside definitions', () => {
 		expect(scan.refs.map((ref) => ref.id)).toEqual(['self', 'b', 'a']);
 		expect(scan.unused).toEqual(['alone']);
 		expect(scan.missing).toEqual([]);
+	});
+});
+
+describe('footnotesMarkdownTable', () => {
+	it('returns an empty string when there are no footnotes', () => {
+		expect(footnotesMarkdownTable(scanFootnotes('Plain note without footnotes.'))).toBe('');
+	});
+
+	it('includes number, label, reference count, definition text, and ok/missing/unused status', () => {
+		const note = [
+			'Alpha[^a], again[^a], inline^[Quick note], and broken[^gone].',
+			'',
+			'[^a]: Definition with a | pipe.',
+			'[^extra]: Never referenced.',
+		].join('\n');
+		expect(footnotesMarkdownTable(scanFootnotes(note))).toBe(
+			[
+				'| # | Label | References | Definition | Status |',
+				'| --- | --- | --- | --- | --- |',
+				'| 1 | [^a] | 2 | Definition with a \\| pipe. | ok |',
+				'| 2 | inline | 1 | Quick note | ok |',
+				'| - | [^gone] | 1 |  | missing |',
+				'| - | [^extra] | 0 | Never referenced. | unused |',
+				'',
+			].join('\n'),
+		);
 	});
 });
