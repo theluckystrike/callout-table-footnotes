@@ -141,17 +141,16 @@ No. The plugin reads the note text to find references and definitions. Only the 
 
 Yes. Turn off "Show numbers" to show the label.
 
-### Does it work in normal paragraphs?
+## NoteMods Pro
 
-Yes, for inline footnotes. A named reference such as `[^1]` in a paragraph shows as typed, unless you turn on "Also number named references in paragraphs".
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### Which footnotes does it not handle?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-Footnotes in embedded notes, inline footnotes in callout titles or footnote definitions, and inline footnotes that cross a line break. A label that has no letter and no digit, such as `[^-]`, also stays as drawn.
-
-### How is this different from the Footnote Shortcut plugin?
-
-Footnote Shortcut and Tidy Footnotes help you write and tidy footnotes. This plugin changes how references look and work in Live Preview.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
