@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+	applyChanges,
 	blockFrom,
 	calloutSource,
 	cellSource,
+	convertInline,
 	defIdOnLine,
 	definitionOf,
 	describeProblems,
@@ -303,5 +305,20 @@ describe('footnotesMarkdownTable', () => {
 				'',
 			].join('\n'),
 		);
+	});
+});
+
+describe('defensive edge cases', () => {
+	it('keeps locateRefs start non-negative when a symbol-prefixed id starts at offset 0', () => {
+		expect(locateRefs('a1', '[^--a1]')).toEqual([{ id: '--a1', start: 0, end: 2 }]);
+	});
+
+	it('clamps out-of-range offsets and preserves CRLF line endings in convertInline', () => {
+		const crlf = 'Line^[inline note]\r\n\r\n';
+		const plan = convertInline(crlf, Number.NaN);
+		expect(plan).not.toBeNull();
+		expect(applyChanges(crlf, plan?.changes ?? [])).toBe('Line[^1]\r\n\r\n[^1]: inline note\r\n');
+		const clampedEnd = convertInline('Only^[one]', 9999);
+		expect(clampedEnd?.id).toBe('1');
 	});
 });

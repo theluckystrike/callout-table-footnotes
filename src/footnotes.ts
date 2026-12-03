@@ -357,8 +357,8 @@ export function locateRefs(rendered: string, source: string): Located[] | null {
 		let end = last + ((rendered.codePointAt(last) ?? 0) > 0xffff ? 2 : 1);
 		const prefix = /^[^\p{L}\p{N}]*/u.exec(part.id)?.[0] ?? '';
 		const suffix = /[^\p{L}\p{N}]*$/u.exec(part.id)?.[0] ?? '';
-		if (rendered.slice(start - prefix.length, start) === prefix) start -= prefix.length;
-		if (rendered.slice(end, end + suffix.length) === suffix) end += suffix.length;
+		if (prefix.length > 0 && start >= prefix.length && rendered.slice(start - prefix.length, start) === prefix) start -= prefix.length;
+		if (suffix.length > 0 && rendered.slice(end, end + suffix.length) === suffix) end += suffix.length;
 		out.push({ id: part.id, start, end });
 		pos += want.length;
 	}
@@ -553,13 +553,14 @@ export interface TextChange {
  * "[^n]: text" goes at the end of the note. Returns null when the cursor line has no inline footnote.
  */
 export function convertInline(text: string, offset: number, scan: FootnoteScan = scanFootnotes(text)): { id: string; changes: TextChange[] } | null {
+	const safeOffset = Math.max(0, Math.min(text.length, Number.isFinite(offset) ? offset : 0));
 	const starts = lineStarts(text);
 	let line = 0;
-	while (line + 1 < starts.length && (starts[line + 1] ?? 0) <= offset) line++;
+	while (line + 1 < starts.length && (starts[line + 1] ?? 0) <= safeOffset) line++;
 	const lineStart = starts[line] ?? 0;
 	const notes = scan.defs.filter((d) => d.ch !== undefined && d.line === line).map((d) => ({ def: d, from: lineStart + (d.ch ?? 0), to: lineStart + (d.ch ?? 0) + d.text.length + 3 }));
 	if (notes.length === 0) return null;
-	const pick = notes.find((n) => n.from <= offset && offset <= n.to) ?? notes.find((n) => n.from >= offset) ?? notes[notes.length - 1];
+	const pick = notes.find((n) => n.from <= safeOffset && safeOffset <= n.to) ?? notes.find((n) => n.from >= safeOffset) ?? notes[notes.length - 1];
 	if (!pick) return null;
 	const used = new Set([...scan.refs.map((r) => r.id), ...scan.defs.map((d) => d.id)]);
 	let n = 1;
@@ -569,12 +570,15 @@ export function convertInline(text: string, offset: number, scan: FootnoteScan =
 	let last = lines.length - 1;
 	while (last > 0 && !(lines[last] ?? '').trim()) last--;
 	const afterDef = DEF_LINE.test(lines[last] ?? '');
-	const prefix = text === '' || text.endsWith('\n\n') ? '' : text.endsWith('\n') ? (afterDef ? '' : '\n') : afterDef ? '\n' : '\n\n';
+	const endsBlankLine = /\r?\n\r?\n$/.test(text);
+	const endsNewline = /\r?\n$/.test(text);
+	const lineBreak = text.includes('\r\n') ? '\r\n' : '\n';
+	const prefix = text === '' || endsBlankLine ? '' : endsNewline ? (afterDef ? '' : lineBreak) : afterDef ? lineBreak : `${lineBreak}${lineBreak}`;
 	return {
 		id,
 		changes: [
 			{ from: pick.from, to: pick.to, insert: `[^${id}]` },
-			{ from: text.length, to: text.length, insert: `${prefix}[^${id}]: ${pick.def.text}${text.endsWith('\n') ? '\n' : ''}` },
+			{ from: text.length, to: text.length, insert: `${prefix}[^${id}]: ${pick.def.text}${endsNewline ? lineBreak : ''}` },
 		],
 	};
 }
