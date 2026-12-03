@@ -121,7 +121,7 @@ More Pro tools:
 - A reference without a definition shows in red with a dashed underline.
 - A command copies a Markdown summary table of every footnote in the note, with reference counts and status.
 
-Sponsor $9 a month, or $29 once. When you have paid $29 in total, Pro stays on.
+Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.
 
 To sign in and enable Pro:
 
