@@ -1,5 +1,5 @@
 import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
+import { proValueCardSettingItem, sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
 import { PRO_UI, isPro } from './pro';
 import type CalloutTableFootnotesPlugin from './main';
 import { helloSettingItems } from './hello/settings';
@@ -56,6 +56,19 @@ export class CalloutTableFootnotesSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			...(!isPro()
+				? [
+						proValueCardSettingItem({
+							pluginId: 'callout-table-footnotes',
+							surface: 'settings',
+							proFeatures: [
+								'Footnote panel listing every reference, definition, and warning in the active note',
+								'Convert inline footnotes to named definitions and jump back from any definition',
+								'Export a Markdown summary table of all footnotes with reference counts and status',
+							],
+						}),
+					]
+				: []),
 			...(this.plugin.pro ? sponsorsSettingItemsWithWhatPro(this.plugin.pro, PRO_UI, () => this.plugin.openWhatPro()) : []),
 			{
 				name: 'Show numbers',
