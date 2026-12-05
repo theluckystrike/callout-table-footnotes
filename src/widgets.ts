@@ -329,12 +329,18 @@ export class FootnoteWidgets {
 			jump();
 		});
 		link.addEventListener('keydown', (ev) => {
+			if (ev.key === 'Escape') {
+				this.hide();
+				return;
+			}
 			if (ev.key !== 'Enter') return;
 			ev.preventDefault();
 			jump();
 		});
 		link.addEventListener('mouseenter', () => this.showSoon(view, link, id, known?.text));
 		link.addEventListener('mouseleave', () => this.hide());
+		link.addEventListener('focus', () => this.showSoon(view, link, id, known?.text));
+		link.addEventListener('blur', () => this.hide());
 		return sup;
 	}
 
@@ -380,7 +386,7 @@ export class FootnoteWidgets {
 	private async show(view: EditorView, link: HTMLElement, id: string, text?: string): Promise<void> {
 		const def = text !== undefined ? { text } : definitionOf(this.scanOf(view), id);
 		if (!def || !link.isConnected) return;
-		const pop = link.ownerDocument.body.createDiv({ cls: `${POPOVER_CLASS} markdown-rendered` });
+		const pop = link.ownerDocument.body.createDiv({ cls: `${POPOVER_CLASS} markdown-rendered`, attr: { role: 'tooltip' } });
 		const comp = new Component();
 		this.host.component.addChild(comp);
 		this.popover = pop;

@@ -174,4 +174,19 @@ describe('definition jumps and the popup timer', () => {
 		link.dispatchEvent(new MouseEvent('mouseleave'));
 		expect(popout.clearTimeout).toHaveBeenCalledWith(42);
 	});
+
+	it('shows the preview tooltip on keyboard focus and dismisses it on Escape or blur', () => {
+		const { widgets, view } = setup('A[^a].\n[^a]: Footnote body');
+		const link = widgets.makeRef(view, 'a').querySelector('a') as HTMLElement;
+		const popout = { setTimeout: vi.fn(() => 99), clearTimeout: vi.fn() };
+		Object.defineProperty(link, 'win', { value: popout });
+		link.dispatchEvent(new FocusEvent('focus'));
+		expect(popout.setTimeout).toHaveBeenCalledOnce();
+		link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(popout.clearTimeout).toHaveBeenCalledWith(99);
+		link.dispatchEvent(new FocusEvent('focus'));
+		expect(popout.setTimeout).toHaveBeenCalledTimes(2);
+		link.dispatchEvent(new FocusEvent('blur'));
+		expect(popout.clearTimeout).toHaveBeenCalledTimes(2);
+	});
 });
