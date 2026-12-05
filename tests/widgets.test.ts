@@ -96,6 +96,21 @@ describe('inline link navigation', () => {
 		}
 	});
 
+	it('uses Space for the same source jump', () => {
+		vi.useFakeTimers();
+		try {
+			const { widgets, view, dispatch } = host();
+			const link = widgets.makeRef(view, 'inline 2:7').querySelector('a');
+			const ev = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+			link?.dispatchEvent(ev);
+			expect(ev.defaultPrevented).toBe(true);
+			expect(dispatch.mock.calls[0]?.[0].selection).toEqual({ anchor: text.indexOf('^[Inline') + 2 });
+		} finally {
+			vi.clearAllTimers();
+			vi.useRealTimers();
+		}
+	});
+
 	it('stops a press on the link before the table can start a cell edit', () => {
 		const { widgets, view } = host();
 		const root = widgets.makeRef(view, 'inline 2:7');
@@ -188,5 +203,45 @@ describe('definition jumps and the popup timer', () => {
 		expect(popout.setTimeout).toHaveBeenCalledTimes(2);
 		link.dispatchEvent(new FocusEvent('blur'));
 		expect(popout.clearTimeout).toHaveBeenCalledTimes(2);
+	});
+
+	it('links aria-describedby to the tooltip and flips above the link near the viewport bottom', async () => {
+		const { widgets, view } = setup('A[^a].\n[^a]: Footnote body');
+		const sup = widgets.makeRef(view, 'a');
+		document.body.appendChild(sup);
+		const link = sup.querySelector('a') as HTMLElement;
+		try {
+			const fakeWin = {
+				innerWidth: 800,
+				innerHeight: 200,
+				setTimeout: (fn: () => void) => {
+					fn();
+					return 1;
+				},
+				clearTimeout: vi.fn(),
+			};
+			Object.defineProperty(link, 'win', { value: fakeWin });
+			link.getBoundingClientRect = () => ({ left: 40, top: 170, bottom: 185, right: 60, width: 20, height: 15, x: 40, y: 170, toJSON: () => ({}) });
+			const origCreateDiv = document.body.createDiv.bind(document.body);
+			const spy = vi.spyOn(document.body, 'createDiv').mockImplementation((...args: Parameters<typeof document.body.createDiv>) => {
+				const el = origCreateDiv(...args);
+				Object.defineProperty(el, 'offsetHeight', { value: 60, configurable: true });
+				Object.defineProperty(el, 'offsetWidth', { value: 120, configurable: true });
+				return el;
+			});
+			link.dispatchEvent(new MouseEvent('mouseenter'));
+			await Promise.resolve();
+			await Promise.resolve();
+			const pop = document.body.querySelector<HTMLElement>('.footnote-live-popover');
+			expect(pop).not.toBeNull();
+			expect(link.getAttribute('aria-describedby')).toBe(pop?.id);
+			expect(pop?.style.getPropertyValue('--footnote-live-top')).toBe('104px');
+			widgets.hide();
+			expect(link.getAttribute('aria-describedby')).toBeNull();
+			spy.mockRestore();
+		} finally {
+			widgets.hide();
+			sup.remove();
+		}
 	});
 });

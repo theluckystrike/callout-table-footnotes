@@ -137,6 +137,7 @@ export class FootnoteWidgets {
 	/** How many times a whole note was read. For tests. */
 	scanCount = 0;
 	private popover: HTMLElement | null = null;
+	private popoverLink: HTMLElement | null = null;
 	private popoverComponent: Component | null = null;
 	/** The popup that waits for the hover delay, with the window of its timer (a popout window has its own timers). */
 	private timer: { win: Window; id: number } | null = null;
@@ -333,8 +334,9 @@ export class FootnoteWidgets {
 				this.hide();
 				return;
 			}
-			if (ev.key !== 'Enter') return;
+			if (ev.key !== 'Enter' && ev.key !== ' ') return;
 			ev.preventDefault();
+			ev.stopPropagation();
 			jump();
 		});
 		link.addEventListener('mouseenter', () => this.showSoon(view, link, id, known?.text));
@@ -386,22 +388,32 @@ export class FootnoteWidgets {
 	private async show(view: EditorView, link: HTMLElement, id: string, text?: string): Promise<void> {
 		const def = text !== undefined ? { text } : definitionOf(this.scanOf(view), id);
 		if (!def || !link.isConnected) return;
-		const pop = link.ownerDocument.body.createDiv({ cls: `${POPOVER_CLASS} markdown-rendered`, attr: { role: 'tooltip' } });
+		const popId = POPOVER_CLASS;
+		const pop = link.ownerDocument.body.createDiv({ cls: `${POPOVER_CLASS} markdown-rendered`, attr: { role: 'tooltip', id: popId } });
 		const comp = new Component();
 		this.host.component.addChild(comp);
 		this.popover = pop;
+		this.popoverLink = link;
 		this.popoverComponent = comp;
+		link.setAttribute('aria-describedby', popId);
 		await MarkdownRenderer.render(this.host.app, def.text, pop, '', comp);
+		if (this.popover !== pop || !link.isConnected) return;
 		const r = link.getBoundingClientRect();
 		const win = link.win;
 		pop.addClass('is-shown');
-		pop.setCssProps({ '--footnote-live-left': `${Math.max(8, Math.min(r.left, win.innerWidth - pop.offsetWidth - 8))}px`, '--footnote-live-top': `${r.bottom + 6}px` });
+		const left = Math.max(8, Math.min(r.left, win.innerWidth - pop.offsetWidth - 8));
+		const below = r.bottom + 6;
+		const above = r.top - pop.offsetHeight - 6;
+		const top = below + pop.offsetHeight > win.innerHeight - 8 && above >= 8 ? above : Math.max(8, below);
+		pop.setCssProps({ '--footnote-live-left': `${left}px`, '--footnote-live-top': `${top}px` });
 	}
 
 	/** Removes the popup and cancels a popup that has not shown yet. */
 	hide(): void {
 		if (this.timer !== null) this.timer.win.clearTimeout(this.timer.id);
 		this.timer = null;
+		this.popoverLink?.removeAttribute('aria-describedby');
+		this.popoverLink = null;
 		this.popover?.remove();
 		this.popover = null;
 		if (this.popoverComponent) this.host.component.removeChild(this.popoverComponent);
