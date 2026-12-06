@@ -1,10 +1,10 @@
 {
 	"id": "callout-table-footnotes",
 	"name": "Footnotes in Callouts and Tables",
-	"version": "1.3.16",
+	"version": "1.3.17",
 	"date": "2026-12-06",
 	"changes": [
-		"Space now activates footnote links alongside Enter, preview tooltips flip above links near the bottom of the viewport, and aria-describedby connects each link to its open tooltip."
+		"The Pro value card in Settings now shows direct links for both the $29 one-time lifetime tier and the $9/mo monthly tier (cancel anytime) with accessible labels."
 	],
 	"tip": "Turn off 'Show numbers' to show named labels instead of numbers for named footnotes.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Footnotes in Callouts and Tables is one of over 100 small plugins that I make. Thank you for trusting it with your tables.",
