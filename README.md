@@ -177,11 +177,11 @@ Report bugs and ask for features in the GitHub issues of this repository. Add yo
 
 Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Callout Table Footnotes.
-2. Open the Callout Table Footnotes settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Enable Footnotes in Callouts and Tables in Obsidian Community plugins and open any note with callouts or tables in Live Preview.
+2. Add a footnote reference like `[^1]` inside a callout or table cell (or an inline `^[note text]` in a paragraph) with its matching `[^1]: definition` line below.
+3. Hover over the numbered link to read the rendered definition popup, or click it to jump directly to the definition line.
 
 ## Free and Pro comparison
 
@@ -196,3 +196,7 @@ Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Ch
 - [Subscribe monthly ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a workflow built for your vault, you can request custom work through [NoteMods Custom](https://notemods.com/custom/) on GitHub. Options cover a $199 tweak, a $999 custom sprint, and a $9,999 same-day dedicated build. For full access to existing plugins, [NoteMods Pro](https://notemods.com/pro/) runs $9/mo monthly or $29 lifetime.
