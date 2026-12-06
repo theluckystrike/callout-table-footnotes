@@ -6,7 +6,7 @@ import { openWhatPro } from './what-pro';
 import { CalloutTableFootnotesSettingTab, DEFAULT_SETTINGS, normalizeSettings, type CalloutTableFootnotesSettings } from './settings';
 import { FootnotePanel } from './panel';
 import { FootnoteWidgets } from './widgets';
-import { convertInline, defIdOnLine, describeProblems, firstRef, footnotesMarkdownTable, panelItems, panelTarget, scanFootnotes } from './footnotes';
+import { convertInline, defIdOnLine, describeProblems, firstRef, footnotesMarkdownTable, panelItems, panelTarget, planInsertFootnote, scanFootnotes } from './footnotes';
 import { setupHello } from './hello/index';
 import WHATS_NEW from './whats-new.json';
 
@@ -47,6 +47,11 @@ export default class CalloutTableFootnotesPlugin extends Plugin {
 
 		// Opens only on this command, the settings button or the link in the Pro notice. Never at startup.
 		this.addCommand({ id: 'what-pro-adds', name: WHAT_PRO_TITLE, callback: () => this.openWhatPro() });
+		this.addCommand({
+			id: 'insert-next-footnote',
+			name: 'Insert next numbered footnote',
+			editorCallback: (editor) => this.insertNextFootnote(editor),
+		});
 		this.addProCommand('show-footnotes', 'Show the footnotes of this note', 'The footnote panel', (editor) => this.showPanel(editor));
 		this.addProCommand('back-to-reference', 'Go from a footnote definition to its reference', 'The way back from a definition', (editor, ctx) => this.goBack(editor, ctx.file?.path ?? null));
 		this.addProCommand('convert-inline-footnote', 'Convert inline footnote to named footnote', 'The conversion of inline footnotes', (editor) => this.convertInline(editor));
@@ -110,6 +115,21 @@ export default class CalloutTableFootnotesPlugin extends Plugin {
 		}
 		editor.transaction({ changes: plan.changes.map((c) => ({ from: editor.offsetToPos(c.from), to: editor.offsetToPos(c.to), text: c.insert })) });
 		new Notice(`Footnote [^${plan.id}] added at the end of the note.`);
+	}
+
+	/** Inserts the next unused numbered footnote reference at the cursor and appends its definition at the end of the note. */
+	insertNextFootnote(editor: Editor): string {
+		const from = editor.posToOffset(editor.getCursor('from'));
+		const to = editor.posToOffset(editor.getCursor('to'));
+		const plan = planInsertFootnote(editor.getValue(), from, to);
+		editor.transaction({
+			changes: plan.changes.map((c) => ({ from: editor.offsetToPos(c.from), to: editor.offsetToPos(c.to), text: c.insert })),
+		});
+		const pos = editor.offsetToPos(plan.cursorOffset);
+		editor.setCursor(pos);
+		editor.scrollIntoView({ from: pos, to: pos }, true);
+		new Notice(`Inserted footnote [^${plan.id}].`);
+		return plan.id;
 	}
 
 	/** From a definition line: to the first reference. Elsewhere: back to where the last click on a reference in this note started. */

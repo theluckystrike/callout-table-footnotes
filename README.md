@@ -64,6 +64,10 @@ A click on a link moves the cursor to the definition and scrolls to it. The defi
 
 <img src="https://raw.githubusercontent.com/theluckystrike/callout-table-footnotes/HEAD/docs/footnote-jump.gif" alt="A note with a callout and a table: the pointer moves over a reference in a table cell, a click goes to its definition at the end of the note, and the definition line lights up" width="720">
 
+### Insert next numbered footnote
+
+Run the command "Insert next numbered footnote" inside a callout, a table cell, or body text. It picks the lowest unused footnote number, inserts the reference at your cursor, adds the matching definition stub at the bottom of the note in one undo step, and places the cursor there so you can type the note immediately.
+
 ### Footnote panel (Pro)
 
 The command "Show the footnotes of this note" opens a searchable list of every footnote. Each row shows the reference count and where they are. A conversion of an inline footnote is one undo step.

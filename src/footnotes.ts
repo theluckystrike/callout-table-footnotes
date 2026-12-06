@@ -674,3 +674,58 @@ export function footnotesMarkdownTable(scan: FootnoteScan): string {
 	];
 	return `${rows.join('\n')}\n`;
 }
+
+/**
+ * Plans the edits to insert the next free numbered footnote reference at `from..to`
+ * and append its empty definition `[^n]: ` at the end of the note.
+ * Returns `cursorOffset` in the updated text right after `[^n]: `.
+ */
+export function planInsertFootnote(
+	text: string,
+	from: number,
+	to: number = from,
+	scan: FootnoteScan = scanFootnotes(text),
+): { id: string; changes: TextChange[]; cursorOffset: number } {
+	const clampedFrom = Math.max(0, Math.min(text.length, Number.isFinite(from) ? from : 0));
+	const clampedTo = Math.max(clampedFrom, Math.min(text.length, Number.isFinite(to) ? to : clampedFrom));
+	const used = new Set([...scan.refs.map((r) => r.id), ...scan.defs.map((d) => d.id)]);
+	let n = 1;
+	while (used.has(String(n))) n++;
+	const id = String(n);
+	const refText = `[^${id}]`;
+
+	const lines = text.split('\n');
+	let last = lines.length - 1;
+	while (last > 0 && !(lines[last] ?? '').trim()) last--;
+	const afterDef = DEF_LINE.test(lines[last] ?? '');
+	const endsBlankLine = /\r?\n\r?\n$/.test(text);
+	const endsNewline = /\r?\n$/.test(text);
+	const lineBreak = text.includes('\r\n') ? '\r\n' : '\n';
+	const atEnd = clampedTo === text.length;
+	const prefix = atEnd
+		? `${lineBreak}${lineBreak}`
+		: endsBlankLine
+			? ''
+			: endsNewline
+				? afterDef
+					? ''
+					: lineBreak
+				: afterDef
+					? lineBreak
+					: `${lineBreak}${lineBreak}`;
+	const defPrefix = `${prefix}[^${id}]: `;
+	const defInsert = `${defPrefix}${endsNewline ? lineBreak : ''}`;
+
+	const changes: TextChange[] =
+		clampedFrom === text.length && clampedTo === text.length
+			? [{ from: text.length, to: text.length, insert: `${refText}${defInsert}` }]
+			: [
+					{ from: clampedFrom, to: clampedTo, insert: refText },
+					{ from: text.length, to: text.length, insert: defInsert },
+				];
+
+	const delta = refText.length - (clampedTo - clampedFrom);
+	const cursorOffset = text.length + delta + defPrefix.length;
+
+	return { id, changes, cursorOffset };
+}
